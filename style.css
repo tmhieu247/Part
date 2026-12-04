@@ -1,0 +1,2148 @@
+
+/* =========================================================
+   LUCKY DRAW 2027 - COUNTRY MATE
+   PREMIUM EVENT SHOW UI
+   Version 3.0
+========================================================= */
+
+/* =========================================================
+   1. DESIGN SYSTEM
+========================================================= */
+
+:root {
+    --bg: #080d19;
+    --bg-soft: #0d1729;
+    --card: #111d31;
+    --card-light: #17263e;
+
+    --blue: #1689ff;
+    --blue-light: #55b5ff;
+    --red: #f04452;
+    --gold: #ffd36a;
+    --green: #35d69a;
+
+    --white: #ffffff;
+    --text: #dce6f5;
+    --muted: #91a0b8;
+
+    --border: rgba(255,255,255,0.10);
+    --blue-border: rgba(85,181,255,0.25);
+
+    --radius: 14px;
+    --shadow: 0 15px 40px rgba(0,0,0,0.28);
+    --transition: 0.25s ease;
+}
+
+/* =========================================================
+   2. RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    font-family: "Be Vietnam Pro", sans-serif;
+    color: var(--text);
+
+    background:
+        linear-gradient(
+            rgba(8,13,25,0.83),
+            rgba(8,13,25,0.91)
+        ),
+        url("assets/hinhnen.png") center center / cover fixed no-repeat;
+
+    background-color: var(--bg);
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+input {
+    color: var(--white);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.empty-message {
+    grid-column: 1 / -1;
+    padding: 25px 15px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+/* =========================================================
+   3. FIREWORKS
+========================================================= */
+
+#fireworksCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+}
+
+/* =========================================================
+   4. HEADER
+========================================================= */
+
+.main-header {
+    position: relative;
+    z-index: 10;
+
+    width: 100%;
+    min-height: 92px;
+    padding: 12px 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+
+    background: rgba(7,13,25,0.94);
+    border-bottom: 1px solid var(--border);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+
+    min-width: 0;
+}
+
+.company-logo {
+    width: 76px;
+    height: 60px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px;
+    overflow: hidden;
+
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.company-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.header-title {
+    min-width: 0;
+}
+
+.header-subtitle {
+    display: block;
+    margin-bottom: 4px;
+
+    color: var(--blue-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.header-title h1 {
+    color: white;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.3;
+}
+
+.header-title h1 span {
+    color: var(--gold);
+}
+
+.header-title p {
+    margin-top: 5px;
+
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+}
+
+/* Navigation */
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.nav-button {
+    min-height: 43px;
+    padding: 0 19px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    color: var(--muted);
+    background: transparent;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
+    transition: var(--transition);
+}
+
+.nav-button:hover {
+    color: white;
+    background: rgba(22,137,255,0.10);
+    border-color: var(--blue-border);
+}
+
+.nav-button.active {
+    color: white;
+    background: linear-gradient(135deg, #1689ff, #0758bd);
+    box-shadow: 0 5px 20px rgba(22,137,255,0.25);
+}
+
+.nav-button span {
+    font-size: 14px;
+}
+
+/* =========================================================
+   5. MAIN LAYOUT
+========================================================= */
+
+.main-container {
+    width: 100%;
+    min-height: 70vh;
+}
+
+.screen {
+    display: none;
+    animation: screenAppear 0.4s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes screenAppear {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   6. COMMON HEADINGS
+========================================================= */
+
+.section-eyebrow {
+    display: block;
+
+    color: var(--blue-light);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2.2px;
+}
+
+.section-heading,
+.results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    margin-bottom: 22px;
+}
+
+.results-heading h3,
+.section-heading h2 {
+    margin-top: 8px;
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+}
+
+/* =========================================================
+   7. EVENT HEADING
+========================================================= */
+
+.event-heading {
+    padding: 48px 20px 5px;
+    text-align: center;
+}
+
+.event-heading .section-eyebrow {
+    text-align: center;
+}
+
+.event-heading h2 {
+    margin-top: 17px;
+
+    color: white;
+    font-size: clamp(30px, 4.5vw, 47px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.35;
+
+    text-shadow: 0 5px 25px rgba(22,137,255,0.28);
+}
+
+.event-heading h2 span {
+    color: var(--gold);
+}
+
+.event-heading p {
+    margin-top: 12px;
+
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   8. STATISTICS
+========================================================= */
+
+.statistics-grid {
+    width: calc(100% - 40px);
+    max-width: 1050px;
+
+    margin: 30px auto 35px;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.stat-card {
+    min-width: 0;
+    min-height: 105px;
+    padding: 20px 23px;
+
+    display: flex;
+    align-items: center;
+    gap: 17px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: linear-gradient(
+        145deg,
+        rgba(26,43,68,0.96),
+        rgba(15,27,46,0.96)
+    );
+
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--blue-border);
+}
+
+.stat-icon {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+    background: rgba(22,137,255,0.13);
+
+    color: var(--blue-light);
+    font-size: 23px;
+}
+
+.stat-content {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat-content span {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+}
+
+.stat-content strong {
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+/* =========================================================
+   9. DRAW PANEL
+========================================================= */
+
+.draw-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: calc(100% - 40px);
+    max-width: 1120px;
+
+    margin: 0 auto;
+    padding: 35px 35px 38px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    border: 1px solid rgba(85,181,255,0.17);
+    border-radius: 18px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 25%,
+            rgba(17,94,180,0.20),
+            transparent 60%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(12,24,43,0.98),
+            rgba(7,13,25,0.98)
+        );
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.30);
+}
+
+.draw-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at center bottom,
+            rgba(22,137,255,0.10),
+            transparent 65%
+        );
+}
+
+.draw-panel::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--blue),
+        var(--gold),
+        var(--red),
+        transparent
+    );
+
+    box-shadow: 0 0 20px rgba(22,137,255,0.5);
+}
+
+.draw-panel-heading {
+    width: 100%;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.draw-panel-heading h3 {
+    margin-top: 9px;
+
+    color: white;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+/* =========================================================
+   10. CURRENT PRIZE
+========================================================= */
+
+.current-prize-box {
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    max-width: 680px;
+
+    margin: 0 auto 25px;
+    padding: 23px 25px;
+
+    text-align: center;
+
+    border: 1px solid rgba(255,211,106,0.35);
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255,211,106,0.10),
+        rgba(255,211,106,0.025)
+    );
+
+    box-shadow: 0 0 35px rgba(255,211,106,0.055);
+}
+
+.prize-decoration {
+    margin-bottom: 7px;
+
+    color: var(--gold);
+    font-size: 21px;
+}
+
+.prize-label {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.current-prize-box h2 {
+    margin-top: 11px;
+
+    color: var(--gold);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 900;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    text-shadow: 0 0 25px rgba(255,211,106,0.2);
+}
+
+.current-prize-box p {
+    margin-top: 9px;
+
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   11. WINNER DISPLAY
+========================================================= */
+
+.winner-display {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: 100%;
+    max-width: 900px;
+    min-height: 230px;
+
+    margin: 5px auto 22px;
+    padding: 32px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(85,181,255,0.38);
+    border-radius: 17px;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(22,137,255,0.15),
+            transparent 75%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(22,137,255,0.10),
+            rgba(240,68,82,0.045)
+        ),
+        rgba(9,19,36,0.94);
+
+    box-shadow:
+        0 0 30px rgba(22,137,255,0.10),
+        inset 0 0 35px rgba(22,137,255,0.045);
+}
+
+.winner-display::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background: linear-gradient(
+        110deg,
+        transparent 25%,
+        rgba(255,255,255,0.07) 50%,
+        transparent 75%
+    );
+
+    transform: translateX(-100%);
+    animation: winnerShine 5s infinite;
+}
+
+@keyframes winnerShine {
+    0%, 65% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.winner-crown {
+    margin-bottom: 10px;
+
+    color: var(--gold);
+    font-size: 30px;
+    text-shadow: 0 0 20px var(--gold);
+}
+
+.winner-label {
+    margin-bottom: 13px;
+
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.winner-info {
+    max-width: 100%;
+
+    color: white;
+    font-size: clamp(30px, 5vw, 57px);
+    font-weight: 900;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    text-shadow:
+        0 0 10px rgba(85,181,255,0.6),
+        0 0 35px rgba(22,137,255,0.4);
+}
+
+.winner-employee-name {
+    display: block;
+
+    color: white;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.winner-employee-code {
+    display: block;
+    margin-top: 10px;
+
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.winner-decoration {
+    margin-top: 17px;
+
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 8px;
+}
+
+.winner-pop {
+    animation: winnerPop 0.7s ease;
+}
+
+@keyframes winnerPop {
+    0% {
+        transform: scale(0.82);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scale(1.04);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* =========================================================
+   12. DRAW STATUS & CONTROLS
+========================================================= */
+
+.draw-status-wrapper {
+    width: 100%;
+    margin-top: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.draw-status-wrapper p {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: var(--green);
+
+    box-shadow: 0 0 12px rgba(53,214,154,0.7);
+}
+
+.draw-controls {
+    width: 100%;
+    margin-top: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.draw-button {
+    min-width: 215px;
+    min-height: 57px;
+    padding: 16px 30px;
+
+    border-radius: 10px;
+
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+
+    transition: var(--transition);
+}
+
+.start-button {
+    background: linear-gradient(
+        110deg,
+        #0877e8,
+        #1b9fff,
+        #075ac1
+    );
+
+    box-shadow:
+        0 8px 25px rgba(22,137,255,0.28),
+        inset 0 1px rgba(255,255,255,0.25);
+}
+
+.end-button {
+    background: linear-gradient(
+        110deg,
+        #c52d3c,
+        #f04452,
+        #a91f35
+    );
+
+    box-shadow:
+        0 8px 25px rgba(240,68,82,0.22),
+        inset 0 1px rgba(255,255,255,0.2);
+}
+
+.draw-button:not(:disabled):hover {
+    transform: translateY(-3px);
+    filter: brightness(1.12);
+}
+
+.draw-button:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.draw-button:disabled {
+    box-shadow: none;
+}
+
+/* =========================================================
+   13. AUDIO PANEL
+========================================================= */
+
+.audio-panel {
+    width: 100%;
+    max-width: 900px;
+
+    margin: 30px auto 0;
+    padding: 19px 23px;
+
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: rgba(19,30,49,0.82);
+}
+
+.audio-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.audio-heading span {
+    color: var(--blue-light);
+    font-size: 23px;
+}
+
+.audio-toggle {
+    min-height: 39px;
+    padding: 0 17px;
+
+    border-radius: 7px;
+    background: #126cc5;
+
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+
+    transition: var(--transition);
+}
+
+.audio-toggle:hover {
+    background: var(--blue);
+    transform: translateY(-2px);
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.volume-control input {
+    width: 105px;
+    accent-color: var(--blue);
+    cursor: pointer;
+}
+
+#volumeValue {
+    min-width: 35px;
+    color: white;
+    font-weight: 800;
+    text-align: right;
+}
+
+/* =========================================================
+   14. MESSAGE
+========================================================= */
+
+.message {
+    min-height: 25px;
+    margin: 15px auto 0;
+    padding: 0 15px;
+
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* =========================================================
+   15. RESULTS
+========================================================= */
+
+.results-section {
+    width: calc(100% - 40px);
+    max-width: 1050px;
+
+    margin: 45px auto 65px;
+}
+
+.results-heading {
+    margin-bottom: 20px;
+}
+
+.results-heading h3 {
+    margin-top: 8px;
+
+    color: white;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.secondary-button {
+    min-height: 40px;
+    padding: 0 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: var(--card);
+    color: var(--text);
+
+    font-size: 10px;
+    font-weight: 800;
+
+    transition: var(--transition);
+}
+
+.secondary-button:hover {
+    border-color: var(--blue);
+    background: var(--card-light);
+}
+
+/* Results container */
+
+#resultsSection {
+    min-height: 80px;
+    padding: 18px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: rgba(17,29,49,0.93);
+}
+
+#resultsList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.result-item {
+    min-width: 0;
+    padding: 16px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: rgba(255,255,255,0.035);
+    transition: var(--transition);
+}
+
+.result-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,211,106,0.4);
+    background: rgba(255,255,255,0.06);
+}
+
+.result-number {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: linear-gradient(135deg, #d8a83f, #f6d77b);
+
+    color: #172033;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.result-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.result-prize strong {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    overflow-wrap: anywhere;
+}
+
+.result-winner-name {
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.result-info span {
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.result-info small {
+    color: #71819b;
+    font-size: 9px;
+}
+
+/* =========================================================
+   16. ADMIN SCREEN
+========================================================= */
+
+#adminScreen {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 45px 25px 70px;
+}
+
+.admin-heading {
+    margin-bottom: 30px;
+}
+
+.admin-heading h2 {
+    margin-top: 9px;
+
+    color: white;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.admin-heading p {
+    margin-top: 9px;
+
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.admin-panel {
+    margin-bottom: 22px;
+    padding: 25px;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(24,39,62,0.97),
+        rgba(15,27,46,0.97)
+    );
+
+    box-shadow: var(--shadow);
+}
+
+.admin-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 23px;
+}
+
+.admin-panel-heading h3 {
+    margin-top: 8px;
+
+    color: white;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+/* =========================================================
+   17. ADMIN FORMS
+========================================================= */
+
+.prize-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(150px, 1fr) auto;
+    align-items: end;
+    gap: 15px;
+}
+
+.form-group {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.form-group input,
+.employee-toolbar input {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+
+    outline: none;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: #0b1628;
+    color: white;
+
+    font-size: 11px;
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.employee-toolbar input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(22,137,255,0.10);
+}
+
+.form-group input::placeholder,
+.employee-toolbar input::placeholder {
+    color: #6e7e97;
+}
+
+.primary-button,
+.danger-button,
+.admin-primary-button,
+.admin-danger-button {
+    min-height: 43px;
+    padding: 11px 17px;
+
+    border-radius: 7px;
+
+    color: white;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+
+    transition: var(--transition);
+}
+
+.primary-button,
+.admin-primary-button {
+    background: linear-gradient(110deg, #0877e8, #1689ff);
+}
+
+.danger-button,
+.admin-danger-button {
+    background: linear-gradient(110deg, #c52d3c, #f04452);
+}
+
+.primary-button:hover:not(:disabled),
+.admin-primary-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(22,137,255,0.28);
+}
+
+.danger-button:hover:not(:disabled),
+.admin-danger-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(240,68,82,0.25);
+}
+
+.add-prize-button {
+    white-space: nowrap;
+}
+
+/* =========================================================
+   18. PRIZE MANAGEMENT
+========================================================= */
+
+.admin-prize-progress {
+    margin-top: 22px;
+    padding: 14px 16px;
+
+    border: 1px solid rgba(22,137,255,0.2);
+    border-radius: 8px;
+
+    background: rgba(22,137,255,0.07);
+
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+.prize-list-heading {
+    margin-top: 25px;
+}
+
+.prize-list-heading h4 {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+}
+
+.prize-list {
+    margin-top: 15px;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.prize-item {
+    min-width: 0;
+    padding: 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: rgba(255,255,255,0.035);
+    transition: var(--transition);
+}
+
+.prize-item:hover,
+.prize-item.selected {
+    border-color: var(--blue-border);
+    background: rgba(22,137,255,0.07);
+}
+
+.prize-item-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.prize-item-info strong {
+    color: white;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.prize-item-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.prize-item-actions {
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.select-prize-button,
+.delete-prize-button {
+    padding: 8px 10px;
+
+    border-radius: 6px;
+
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.select-prize-button {
+    background: #126cc5;
+}
+
+.select-prize-button:hover:not(:disabled) {
+    background: var(--blue);
+}
+
+.select-prize-button:disabled {
+    opacity: 0.7;
+}
+
+.delete-prize-button {
+    color: #ff7884;
+    background: rgba(240,68,82,0.14);
+}
+
+.delete-prize-button:hover {
+    color: white;
+    background: var(--red);
+}
+
+/* =========================================================
+   19. EMPLOYEE MANAGEMENT
+========================================================= */
+
+.employee-toolbar {
+    margin-bottom: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.employee-toolbar input {
+    max-width: 550px;
+}
+
+.employee-toolbar span {
+    flex-shrink: 0;
+
+    color: var(--blue-light);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.employee-table-wrapper {
+    position: relative;
+
+    width: 100%;
+    max-height: 450px;
+
+    overflow: auto;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #3986ff #111d33;
+}
+
+.employee-table {
+    width: 100%;
+    min-width: 680px;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    font-size: 11px;
+}
+
+.employee-table th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    padding: 14px 12px;
+
+    background: #172644;
+    color: var(--blue-light);
+
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.employee-table td {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+
+    color: var(--text);
+}
+
+.employee-table tbody tr:nth-child(even) {
+    background: rgba(255,255,255,0.025);
+}
+
+.employee-table tbody tr:hover {
+    background: rgba(22,137,255,0.08);
+}
+
+.employee-table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.employee-table-wrapper::-webkit-scrollbar-track {
+    background: #111d33;
+}
+
+.employee-table-wrapper::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3986ff, #2455a5);
+    border-radius: 10px;
+}
+
+.employee-status {
+    display: inline-block;
+    padding: 5px 9px;
+
+    border-radius: 5px;
+
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.employee-status.won {
+    color: #ff7884;
+    background: rgba(240,68,82,0.13);
+}
+
+.employee-status.available {
+    color: #55e6a5;
+    background: rgba(85,230,165,0.10);
+}
+
+/* =========================================================
+   20. ADMIN ACTIONS
+========================================================= */
+
+.admin-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-action-item {
+    min-width: 0;
+    padding: 17px;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.025);
+}
+
+.admin-action-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    background: rgba(22,137,255,0.13);
+
+    font-size: 20px;
+}
+
+.admin-action-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-action-content strong {
+    color: white;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.admin-action-content p {
+    margin-top: 5px;
+
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.reset-action {
+    border-color: rgba(240,68,82,0.2);
+    background: rgba(240,68,82,0.035);
+}
+
+.admin-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    margin-top: 20px;
+    padding: 16px;
+
+    border: 1px solid rgba(22,137,255,0.15);
+    border-radius: 9px;
+
+    background: rgba(22,137,255,0.06);
+}
+
+.admin-note > span {
+    flex-shrink: 0;
+
+    color: var(--blue-light);
+    font-size: 18px;
+}
+
+.admin-note p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   21. TOAST NOTIFICATIONS
+========================================================= */
+
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99999;
+
+    width: min(390px, calc(100vw - 30px));
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    pointer-events: none;
+}
+
+.toast {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 16px 17px;
+
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+
+    background: rgba(20,25,39,0.97);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+
+    color: white;
+    pointer-events: auto;
+
+    animation: toastIn 0.35s ease forwards;
+}
+
+.toast::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+
+    background: var(--toast-color);
+}
+
+.toast.success {
+    --toast-color: #35d69a;
+}
+
+.toast.error {
+    --toast-color: #ff596b;
+}
+
+.toast.warning {
+    --toast-color: #ffc857;
+}
+
+.toast.normal {
+    --toast-color: #65a9ff;
+}
+
+.toast-icon {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--toast-color) 18%, transparent);
+
+    color: var(--toast-color);
+    font-size: 20px;
+}
+
+.toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-title {
+    margin-bottom: 4px;
+
+    color: var(--toast-color);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.toast-message {
+    color: #e1e6f0;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.toast-close {
+    padding: 3px;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 19px;
+}
+
+.toast-close:hover {
+    color: white;
+}
+
+.toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 3px;
+
+    background: var(--toast-color);
+    transform-origin: left;
+
+    animation: toastProgress 4s linear forwards;
+}
+
+.toast.hide {
+    animation: toastOut 0.3s ease forwards;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(35px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastOut {
+    to {
+        opacity: 0;
+        transform: translateX(35px);
+    }
+}
+
+@keyframes toastProgress {
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/* =========================================================
+   22. FOOTER
+========================================================= */
+
+.main-footer {
+    min-height: 100px;
+    padding: 22px 15px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    border-top: 1px solid var(--border);
+    background: rgba(7,11,20,0.97);
+
+    color: #73839d;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.main-footer p {
+    color: white;
+    font-weight: 800;
+}
+
+.main-footer span {
+    color: var(--blue-light);
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+.footer-line {
+    width: 75px;
+    height: 2px;
+    margin-bottom: 5px;
+
+    background: linear-gradient(90deg, var(--blue), var(--gold));
+    box-shadow: 0 0 12px rgba(22,137,255,0.4);
+}
+
+/* =========================================================
+   23. TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+    .main-header {
+        padding: 12px 3%;
+        gap: 15px;
+    }
+
+    .header-title h1 {
+        font-size: 18px;
+    }
+
+    .nav-button {
+        padding: 0 13px;
+        font-size: 10px;
+    }
+
+    .draw-panel {
+        padding: 30px 22px;
+    }
+
+    .audio-panel {
+        grid-template-columns: 1fr auto;
+    }
+
+    .volume-control {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+
+    .prize-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .prize-form button {
+        grid-column: 1 / -1;
+    }
+
+    .prize-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   24. MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+    .main-header {
+        flex-direction: column;
+        padding: 14px 15px;
+        gap: 15px;
+    }
+
+    .header-brand {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .company-logo {
+        width: 65px;
+        height: 50px;
+    }
+
+    .header-title h1 {
+        font-size: 16px;
+    }
+
+    .header-title p {
+        font-size: 8px;
+    }
+
+    .main-navigation {
+        width: 100%;
+    }
+
+    .nav-button {
+        flex: 1;
+        min-height: 41px;
+        padding: 0 5px;
+        font-size: 10px;
+    }
+
+    .event-heading {
+        padding: 37px 15px 5px;
+    }
+
+    .event-heading h2 {
+        font-size: 27px;
+        letter-spacing: 1px;
+    }
+
+    .event-heading p {
+        font-size: 10px;
+    }
+
+    .statistics-grid {
+        width: calc(100% - 30px);
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 22px auto;
+    }
+
+    .stat-card {
+        min-height: 77px;
+        padding: 13px 17px;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 20px;
+    }
+
+    .stat-content strong {
+        font-size: 22px;
+    }
+
+    .draw-panel {
+        width: calc(100% - 24px);
+        padding: 25px 13px 27px;
+        border-radius: 13px;
+    }
+
+    .draw-panel-heading h3 {
+        font-size: 15px;
+    }
+
+    .current-prize-box {
+        padding: 19px 12px;
+        margin-bottom: 18px;
+    }
+
+    .current-prize-box h2 {
+        font-size: 22px;
+    }
+
+    .winner-display {
+        min-height: 175px;
+        padding: 24px 12px;
+    }
+
+    .winner-label {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .winner-info {
+        font-size: 29px;
+    }
+
+    .winner-employee-name {
+        font-size: 22px;
+    }
+
+    .winner-employee-code {
+        font-size: 12px;
+    }
+
+    .winner-decoration {
+        font-size: 11px;
+    }
+
+    .draw-controls {
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .draw-button {
+        flex: 1;
+        min-width: 0;
+        min-height: 50px;
+        padding: 13px 7px;
+        font-size: 11px;
+        letter-spacing: 0.7px;
+    }
+
+    .draw-status-wrapper {
+        align-items: flex-start;
+        padding: 0 7px;
+    }
+
+    .draw-status-wrapper p {
+        font-size: 10px;
+    }
+
+    .audio-panel {
+        margin-top: 23px;
+        padding: 16px 12px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .audio-heading {
+        justify-content: center;
+    }
+
+    .audio-toggle {
+        width: 100%;
+    }
+
+    .volume-control {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .volume-control input {
+        flex: 1;
+        max-width: 180px;
+    }
+
+    .message {
+        font-size: 11px;
+    }
+
+    .results-section {
+        width: calc(100% - 30px);
+        margin: 35px auto 45px;
+    }
+
+    .results-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .results-heading h3 {
+        font-size: 16px;
+    }
+
+    .secondary-button {
+        width: 100%;
+    }
+
+    #resultsSection {
+        padding: 11px;
+    }
+
+    #resultsList {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .result-item {
+        padding: 13px;
+        gap: 11px;
+    }
+
+    .result-number {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+    }
+
+    .result-winner-name {
+        font-size: 13px;
+    }
+
+    /* Admin */
+
+    #adminScreen {
+        padding: 30px 13px 45px;
+    }
+
+    .admin-heading h2 {
+        font-size: 22px;
+    }
+
+    .admin-panel {
+        padding: 17px 13px;
+    }
+
+    .admin-panel-heading h3 {
+        font-size: 15px;
+    }
+
+    .prize-form {
+        grid-template-columns: 1fr;
+    }
+
+    .prize-form button {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    .prize-list {
+        grid-template-columns: 1fr;
+    }
+
+    .prize-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .prize-item-actions {
+        width: 100%;
+    }
+
+    .prize-item-actions button {
+        flex: 1;
+    }
+
+    .employee-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .employee-toolbar input {
+        max-width: none;
+    }
+
+    .employee-toolbar span {
+        text-align: right;
+    }
+
+    .employee-table-wrapper {
+        max-height: 380px;
+    }
+
+    .admin-action-item {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .admin-action-content {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .admin-action-item button {
+        width: 100%;
+    }
+
+    .admin-note {
+        padding: 13px;
+    }
+
+    .toast-container {
+        top: 12px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+
+    .main-footer {
+        padding: 20px 10px;
+    }
+}
+
+/* =========================================================
+   25. SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+    .header-title h1 {
+        font-size: 14px;
+    }
+
+    .header-subtitle {
+        font-size: 8px;
+    }
+
+    .event-heading h2 {
+        font-size: 23px;
+    }
+
+    .draw-button {
+        font-size: 10px;
+        padding: 12px 5px;
+    }
+
+    .winner-info {
+        font-size: 25px;
+    }
+
+    .winner-employee-name {
+        font-size: 19px;
+    }
+}
+
+/* =========================================================
+   26. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================================================
+   END - LUCKY DRAW 2027
+========================================================= */

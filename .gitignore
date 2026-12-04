@@ -1,0 +1,13 @@
+# Dữ liệu nhân viên thật
+employees.js
+
+# Thông tin bí mật
+.env
+.env.*
+
+# File hệ thống
+.DS_Store
+Thumbs.db
+
+# Thư mục phụ
+node_modules/

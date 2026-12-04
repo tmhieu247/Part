@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#091326" />
+
+    <title>Lucky Draw 2027 | COUNTRY MATE</title>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Font chữ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!-- HIỆU ỨNG PHÁO HOA -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- THÔNG BÁO PREMIUM -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- =========================================
+         HEADER
+    ========================================== -->
+    <header class="main-header">
+      <div class="header-brand">
+        <div class="company-logo">
+          <img
+            src="assets/logo.png"
+            alt="COUNTRY MATE Logo"
+            onerror="this.style.display = 'none'"
+          />
+        </div>
+
+        <div class="header-title">
+          <span class="header-subtitle">COUNTRY MATE</span>
+          <h1>LUCKY DRAW <span>2027</span></h1>
+          <p>CHƯƠNG TRÌNH QUAY SỐ MAY MẮN</p>
+        </div>
+      </div>
+
+      <nav class="main-navigation">
+        <button type="button" id="drawNav" class="nav-button active">
+          <span>✦</span> QUAY THƯỞNG
+        </button>
+
+        <button type="button" id="adminNav" class="nav-button">
+          <span>⚙</span> QUẢN TRỊ
+        </button>
+      </nav>
+    </header>
+
+    <!-- =========================================
+         NỘI DUNG CHÍNH
+    ========================================== -->
+    <main class="main-container">
+      <!-- =====================================
+             MÀN HÌNH QUAY THƯỞNG
+        ====================================== -->
+      <section id="drawScreen" class="screen active">
+        <div class="event-heading">
+          <span class="section-eyebrow">WELCOME TO COUNTRY MATE</span>
+
+          <h2>
+            CHÚC MỪNG NĂM MỚI
+            <span>2027</span>
+          </h2>
+
+          <p>Cùng khám phá những chủ nhân may mắn của chương trình!</p>
+        </div>
+
+        <!-- THỐNG KÊ NHANH -->
+        <div class="statistics-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+              <span>TỔNG NHÂN VIÊN</span>
+              <strong id="totalEmployeeCount">0</strong>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-content">
+              <span>ĐÃ TRÚNG THƯỞNG</span>
+              <strong id="wonEmployeeCount">0</strong>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+              <span>CHƯA TRÚNG</span>
+              <strong id="remainingEmployeeCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHU VỰC GIẢI THƯỞNG -->
+        <section class="draw-panel">
+          <div class="draw-panel-heading">
+            <span class="section-eyebrow">CURRENT PRIZE</span>
+            <h3>GIẢI THƯỞNG ĐANG QUAY</h3>
+          </div>
+
+          <div class="current-prize-box">
+            <div class="prize-decoration">✦</div>
+
+            <div class="prize-label">GIẢI THƯỞNG</div>
+
+            <h2 id="currentPrize">CHƯA CÓ GIẢI THƯỞNG</h2>
+
+            <p id="prizeProgress">
+              Vui lòng thêm và chọn giải thưởng trong phần quản trị
+            </p>
+          </div>
+
+          <!-- MÀN HÌNH NGƯỜI TRÚNG -->
+          <div id="winnerDisplay" class="winner-display">
+            <div class="winner-crown">♛</div>
+
+            <span class="winner-label"> CHỦ NHÂN MAY MẮN </span>
+
+            <div id="winnerInfo" class="winner-info">SẴN SÀNG CHƯA?</div>
+
+            <div class="winner-decoration">✦ ✦ ✦</div>
+          </div>
+
+          <!-- TRẠNG THÁI -->
+          <div class="draw-status-wrapper">
+            <span class="status-indicator"></span>
+
+            <p id="drawStatus">Nhấn BẮT ĐẦU để quay và KẾT THÚC để công bố</p>
+          </div>
+
+          <!-- NÚT QUAY -->
+          <div class="draw-controls">
+            <button
+              type="button"
+              id="startButton"
+              class="draw-button start-button"
+              disabled
+            >
+              ▶ BẮT ĐẦU
+            </button>
+
+            <button
+              type="button"
+              id="endButton"
+              class="draw-button end-button"
+              disabled
+            >
+              ■ KẾT THÚC
+            </button>
+          </div>
+
+          <!-- ĐIỀU KHIỂN ÂM THANH -->
+          <div class="audio-panel">
+            <div class="audio-heading">
+              <span>♫</span>
+              <strong>ÂM THANH CHƯƠNG TRÌNH</strong>
+            </div>
+
+            <button type="button" id="audioToggle" class="audio-toggle">
+              BẬT ÂM THANH
+            </button>
+
+            <div class="volume-control">
+              <label for="volumeControl"> ÂM LƯỢNG </label>
+
+              <input
+                type="range"
+                id="volumeControl"
+                min="0"
+                max="100"
+                value="50"
+              />
+
+              <span id="volumeValue">50%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- THÔNG BÁO TRẠNG THÁI -->
+        <div id="message" class="message">Hệ thống đang khởi động...</div>
+
+        <!-- =================================
+                 DANH SÁCH KẾT QUẢ
+            ================================== -->
+        <section class="results-section">
+          <div class="results-heading">
+            <div>
+              <span class="section-eyebrow">LUCKY WINNERS</span>
+              <h3>DANH SÁCH NGƯỜI TRÚNG THƯỞNG</h3>
+            </div>
+
+            <button
+              type="button"
+              id="toggleResultsButton"
+              class="secondary-button"
+            >
+              ẨN / HIỆN KẾT QUẢ
+            </button>
+          </div>
+
+          <div id="resultsSection" class="results-list">
+            <div id="resultsList">
+              <p class="empty-message">Chưa có kết quả quay thưởng</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- =====================================
+             MÀN HÌNH QUẢN TRỊ
+        ====================================== -->
+      <section id="adminScreen" class="screen">
+        <!-- TIÊU ĐỀ QUẢN TRỊ -->
+        <div class="admin-heading">
+          <span class="section-eyebrow">ADMINISTRATION</span>
+
+          <h2>TRUNG TÂM QUẢN TRỊ</h2>
+
+          <p>Quản lý giải thưởng, nhân viên và kết quả chương trình</p>
+        </div>
+
+        <!-- =================================
+                 QUẢN LÝ GIẢI THƯỞNG
+            ================================== -->
+        <section class="admin-panel">
+          <div class="admin-panel-heading">
+            <div>
+              <span class="section-eyebrow">PRIZE MANAGEMENT</span>
+              <h3>QUẢN LÝ GIẢI THƯỞNG</h3>
+            </div>
+          </div>
+
+          <!-- FORM THÊM GIẢI -->
+          <form id="prizeForm" class="prize-form">
+            <div class="form-group">
+              <label for="prizeName"> TÊN GIẢI THƯỞNG </label>
+
+              <input
+                type="text"
+                id="prizeName"
+                placeholder="Ví dụ: Giải Nhất, Giải Đặc Biệt..."
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prizeLimit"> SỐ LƯỢNG NGƯỜI TRÚNG </label>
+
+              <input
+                type="number"
+                id="prizeLimit"
+                min="1"
+                step="1"
+                value="1"
+                required
+              />
+            </div>
+
+            <button type="submit" class="primary-button add-prize-button">
+              + THÊM GIẢI THƯỞNG
+            </button>
+          </form>
+
+          <!-- TIẾN ĐỘ GIẢI ĐANG CHỌN -->
+          <div id="adminPrizeProgress" class="admin-prize-progress">
+            Chưa có giải thưởng được chọn
+          </div>
+
+          <!-- DANH SÁCH GIẢI -->
+          <div class="prize-list-heading">
+            <h4>DANH SÁCH GIẢI THƯỞNG</h4>
+          </div>
+
+          <div id="prizeList" class="prize-list">
+            <p class="empty-message">Chưa có giải thưởng nào.</p>
+          </div>
+        </section>
+
+        <!-- =================================
+                 QUẢN LÝ NHÂN VIÊN
+            ================================== -->
+        <section class="admin-panel">
+          <div class="admin-panel-heading">
+            <div>
+              <span class="section-eyebrow">EMPLOYEE MANAGEMENT</span>
+              <h3>DANH SÁCH NHÂN VIÊN</h3>
+            </div>
+          </div>
+
+          <!-- TÌM KIẾM NHÂN VIÊN -->
+          <div class="employee-toolbar">
+            <input
+              type="text"
+              id="employeeSearch"
+              placeholder="Tìm theo mã nhân viên, họ tên, phòng ban..."
+              autocomplete="off"
+            />
+
+            <span id="employeeListCount"> 0 nhân viên </span>
+          </div>
+
+          <!-- BẢNG NHÂN VIÊN CÓ THANH CUỘN -->
+          <div class="employee-table-wrapper">
+            <table class="employee-table">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>MÃ NHÂN VIÊN</th>
+                  <th>HỌ VÀ TÊN</th>
+                  <th>PHÒNG BAN</th>
+                  <th>TRẠNG THÁI</th>
+                </tr>
+              </thead>
+
+              <tbody id="employeeList">
+                <tr>
+                  <td colspan="5">Đang tải danh sách nhân viên...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- =================================
+                 QUẢN LÝ KẾT QUẢ
+            ================================== -->
+        <section class="admin-panel">
+          <div class="admin-panel-heading">
+            <div>
+              <span class="section-eyebrow">RESULT MANAGEMENT</span>
+              <h3>QUẢN LÝ KẾT QUẢ</h3>
+            </div>
+          </div>
+
+          <div class="admin-actions">
+            <div class="admin-action-item">
+              <div class="admin-action-icon">📊</div>
+
+              <div class="admin-action-content">
+                <strong>XUẤT KẾT QUẢ</strong>
+                <p>Xuất danh sách người trúng thưởng ra file CSV</p>
+              </div>
+
+              <button type="button" id="exportButton" class="primary-button">
+                XUẤT CSV
+              </button>
+            </div>
+
+            <div class="admin-action-item reset-action">
+              <div class="admin-action-icon">⚠</div>
+
+              <div class="admin-action-content">
+                <strong>ĐẶT LẠI CHƯƠNG TRÌNH</strong>
+                <p>Xóa giải thưởng và kết quả quay hiện tại</p>
+              </div>
+
+              <button type="button" id="resetButton" class="danger-button">
+                ĐẶT LẠI
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- GHI CHÚ QUẢN TRỊ -->
+        <div class="admin-note">
+          <span>ⓘ</span>
+
+          <p>
+            Dữ liệu chương trình được lưu trên trình duyệt hiện tại. Danh sách
+            nhân viên gốc được tải từ file employees.js. Hãy sao lưu kết quả
+            thường xuyên bằng chức năng xuất CSV.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+    <footer class="main-footer">
+      <div class="footer-line"></div>
+
+      <p>© 2027 COUNTRY MATE</p>
+
+      <span> LUCKY DRAW - MAY MẮN ĐỒNG HÀNH CÙNG BẠN </span>
+    </footer>
+
+    <!-- =========================================
+         ÂM THANH CHƯƠNG TRÌNH
+    ========================================== -->
+
+    <audio
+      id="backgroundMusic"
+      src="assets/audio/background.mp3"
+      preload="auto"
+      loop
+    ></audio>
+
+    <audio id="spinMusic" src="assets/audio/spin.mp3" preload="auto"></audio>
+
+    <audio
+      id="winnerMusic"
+      src="assets/audio/winner.mp3"
+      preload="auto"
+    ></audio>
+
+    <!-- =========================================
+         DỮ LIỆU NHÂN VIÊN VÀ JAVASCRIPT
+    ========================================== -->
+
+    <script src="employees.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
